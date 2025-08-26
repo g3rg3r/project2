@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detektif Koding & Misi Otomotif!</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One:wght@400&family=Nunito:wght@400;600;700&display=swap');
+        
+        .game-font { font-family: 'Fredoka One', cursive; }
+        .content-font { font-family: 'Nunito', sans-serif; }
+        .bounce-in { animation: bounceIn 0.8s ease-out; }
+        .slide-in { animation: slideIn 0.6s ease-out; }
+        .pulse-glow { animation: pulseGlow 2s infinite; }
+        @keyframes bounceIn {
+            0% { transform: scale(0.3) rotate(-10deg); opacity: 0; }
+            50% { transform: scale(1.05) rotate(5deg); }
+            70% { transform: scale(0.9) rotate(-2deg); }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+        @keyframes slideIn {
+            0% { transform: translateX(-100px); opacity: 0; }
+            100% { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 20px rgba(59, 130, 246, 0.5); }
+            50% { box-shadow: 0 0 30px rgba(59, 130, 246, 0.8); }
+        }
+        .draggable { cursor: grab; transition: all 0.3s ease; }
+        .draggable:active { cursor: grabbing; transform: scale(1.1); }
+        .drop-zone { transition: all 0.3s ease; }
+        .drop-zone.drag-over {
+            background-color: rgba(34, 197, 94, 0.2);
+            border-color: #22c55e;
+            transform: scale(1.02);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-purple-400 via-pink-300 to-blue-400 min-h-screen content-font">
+    
+    <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4">
+        <div class="bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl p-8 max-w-md w-full">
+            <div class="text-center mb-8">
+                <div class="w-24 h-24 mx-auto mb-4 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-4xl">
+                    🚗
+                </div>
+                <h1 class="game-font text-3xl text-gray-800 mb-2">Detektif Koding</h1>
+                <p class="text-gray-600">Masuk untuk memulai petualangan!</p>
+            </div>
+            
+            <div class="space-y-4">
+                <button onclick="showAdminLogin()" class="w-full bg-gradient-to-r from-red-500 to-pink-500 text-white py-4 rounded-2xl font-bold text-lg hover:scale-105 transition-transform">
+                    👨‍💼 Masuk sebagai Admin
+                </button>
+                <button onclick="showStudentLogin()" class="w-full bg-gradient-to-r from-blue-500 to-purple-500 text-white py-4 rounded-2xl font-bold text-lg hover:scale-105 transition-transform">
+                    🎓 Masuk sebagai Siswa
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="adminLogin" class="hidden min-h-screen flex items-center justify-center p-4">
+        <div class="bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl p-8 max-w-md w-full">
+            <div class="text-center mb-8">
+                <div class="w-24 h-24 mx-auto mb-4 bg-gradient-to-br from-red-500 to-pink-500 rounded-full flex items-center justify-center text-4xl">
+                    👨‍💼
+                </div>
+                <h2 class="game-font text-3xl text-gray-800 mb-2">Login Admin</h2>
+                <p class="text-gray-600">Masukkan password untuk mengakses dashboard</p>
+            </div>
+            
+            <div class="space-y-4">
+                <input type="password" id="adminPassword" placeholder="Password Admin"
+                       class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:border-blue-500 focus:outline-none">
+                <button onclick="adminLogin()" class="w-full bg-gradient-to-r from-red-500 to-pink-500 text-white py-3 rounded-xl font-bold hover:scale-105 transition-transform">
+                    🔓 Masuk
+                </button>
+                <button onclick="backToLogin()" class="w-full bg-gray-500 text-white py-3 rounded-xl font-bold hover:scale-105 transition-transform">
+                    ← Kembali
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="studentLogin" class="hidden min-h-screen flex items-center justify-center p-4">
+        <div class="bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl p-8 max-w-md w-full">
+            <div class="text-center mb-8">
+                <div class="w-24 h-24 mx-auto mb-4 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-4xl">
+                    🎓
+                </div>
+                <h2 class="game-font text-3xl text-gray-800 mb-2">Login Siswa</h2>
+                <p class="text-gray-600">Isi data diri untuk memulai belajar</p>
+            </div>
+            
+            <div class="space-y-4">
+                <input type="text" id="studentName" placeholder="Nama Lengkap"
+                       class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:border-blue-500 focus:outline-none">
+                <input type="text" id="studentId" placeholder="Nomor Absen"
+                       class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:border-blue-500 focus:outline-none">
+                <input type="text" id="studentClass" placeholder="Kelas (contoh: XII TKR 1)"
+                       class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:border-blue-500 focus:outline-none">
+                <button onclick="studentLogin()" class="w-full bg-gradient-to-r from-blue-500 to-purple-500 text-white py-3 rounded-xl font-bold hover:scale-105 transition-transform">
+                    🚀 Mulai Belajar
+                </button>
+                <button onclick="backToLogin()" class="w-full bg-gray-500 text-white py-3 rounded-xl font-bold hover:scale-105 transition-transform">
+                    ← Kembali
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="adminDashboard" class="hidden min-h-screen p-4">
+        <div class="container mx-auto">
+            <div class="bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl p-8">
+                <div class="flex justify-between items-center mb-8">
+                    <div>
+                        <h1 class="game-font text-4xl text-gray-800">Dashboard Admin</h1>
+                        <p class="text-gray-600">Hasil pembelajaran siswa</p>
+                    </div>
+                    <button onclick="logout()" class="bg-red-500 text-white px-6 py-3 rounded-xl font-bold hover:scale-105 transition-transform">
+                        🚪 Logout
+                    </button>
+                </div>
+                
+                <div class="grid md:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-gradient-to-r from-blue-400 to-purple-500 rounded-2xl p-6 text-white text-center">
+                        <div class="text-4xl mb-2">👥</div>
+                        <h3 class="text-2xl font-bold" id="totalStudents">0</h3>
+                        <p>Total Siswa</p>
+                    </div>
+                    <div class="bg-gradient-to-r from-green-400 to-blue-500 rounded-2xl p-6 text-white text-center">
+                        <div class="text-4xl mb-2">✅</div>
+                        <h3 class="text-2xl font-bold" id="completedGames">0</h3>
+                        <p>Game Selesai</p>
+                    </div>
+                    <div class="bg-gradient-to-r from-yellow-400 to-orange-500 rounded-2xl p-6 text-white text-center">
+                        <div class="text-4xl mb-2">📝</div>
+                        <h3 class="text-2xl font-bold" id="completedQuizzes">0</h3>
+                        <p>Quiz Selesai</p>
+                    </div>
+                </div>
+                
+                <div class="bg-gray-50 rounded-2xl p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-2xl font-bold text-gray-800">Hasil Siswa</h2>
+                        <div class="space-x-2">
+                            <button onclick="exportResults()" class="bg-green-500 text-white px-4 py-2 rounded-lg font-bold hover:scale-105 transition-transform">
+                                📊 Export Data
+                            </button>
+                            <button onclick="clearAllData()" class="bg-red-500 text-white px-4 py-2 rounded-lg font-bold hover:scale-105 transition-transform">
+                                🗑️ Hapus Semua Data
+                            </button>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full bg-white rounded-lg overflow-hidden shadow">
+                            <thead class="bg-gray-100">
+                                <tr>
+                                    <th class="px-4 py-3 text-left">Nama</th>
+                                    <th class="px-4 py-3 text-left">Absen</th>
+                                    <th class="px-4 py-3 text-left">Kelas</th>
+                                    <th class="px-4 py-3 text-left">Game</th>
+                                    <th class="px-4 py-3 text-left">Quiz</th>
+                                    <th class="px-4 py-3 text-left">Skor</th>
+                                    <th class="px-4 py-3 text-left">Waktu</th>
+                                </tr>
+                            </thead>
+                            <tbody id="resultsTable">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="gameContainer" class="hidden">
+        <header class="bg-white/90 backdrop-blur-sm shadow-lg sticky top-0 z-50">
+            <div class="container mx-auto px-4 py-3 flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
+                        <span class="text-white text-xl">🔧</span>
+                    </div>
+                    <div>
+                        <h1 class="game-font text-2xl text-gray-800">Detektif Koding</h1>
+                        <p class="text-sm text-gray-600" id="studentInfo">Siswa: Loading...</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="bg-yellow-400 px-4 py-2 rounded-full">
+                        <span class="font-bold text-gray-800">⭐ <span id="score">0</span> Poin</span>
+                    </div>
+                    <div class="bg-green-400 px-4 py-2 rounded-full">
+                        <span class="font-bold text-gray-800">🏆 Level <span id="level">1</span></span>
+                    </div>
+                    <button onclick="logout()" class="bg-red-500 text-white px-4 py-2 rounded-full font-bold hover:scale-105 transition-transform">
+                        🚪 Keluar
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div class="container mx-auto px-4 py-8">
+            <div id="module1" class="module bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl p-8 mb-8">
+                <div class="text-center">
+                    <div class="bounce-in">
+                        <div class="w-32 h-32 mx-auto mb-6 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-6xl">🤖</div>
+                        <h2 class="game-font text-4xl text-gray-800 mb-4">Briefing Misi</h2>
+                        <div class="bg-red-100 border-l-4 border-red-500 p-6 rounded-lg mb-6">
+                            <p class="text-lg text-gray-700 leading-relaxed">
+                                🚨 <strong>SINYAL DARURAT!</strong> Halo, Detektif Cilik! Aku Kodi. 
+                                Sebuah <span class="text-red-600 font-bold">Masalah Raksasa</span> sedang membuat pusing di Kota Logika! 
+                                Tapi jangan khawatir, aku punya alat rahasia untuk menyelesaikannya. Siap bergabung dalam misi?
+                            </p>
+                        </div>
+                        <button onclick="nextModule()" class="mt-8 bg-gradient-to-r from-green-500 to-blue-500 text-white px-8 py-4 rounded-full text-xl font-bold hover:scale-105 transition-transform pulse-glow">
+                            🚀 Mulai Misi!
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="module2" class="module hidden bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl p-8 mb-8">
+                 <h2 class="game-font text-4xl text-center text-gray-800 mb-8">Alat Super: DEKOMPOSISI</h2>
+                <div id="slide-container" class="relative">
+                    <div class="slide slide-in" id="slide1">
+                         <div class="bg-gradient-to-r from-yellow-400 to-orange-400 rounded-2xl p-8 text-center">
+                            <div class="text-8xl mb-4">🔍</div>
+                            <h3 class="game-font text-3xl text-gray-800 mb-4">Alat Super: DEKOMPOSISI!</h3>
+                            <p class="text-xl text-gray-700 leading-relaxed">Artinya: <strong>Memecah yang besar menjadi kecil-kecil!</strong></p>
+                        </div>
+                    </div>
+                     <div class="slide hidden" id="slide2">
+                         <div class="bg-gradient-to-r from-pink-400 to-red-400 rounded-2xl p-8 text-center">
+                            <div class="text-8xl mb-4">🍕</div>
+                            <h3 class="game-font text-3xl text-white mb-4">Bayangkan Pizza Raksasa!</h3>
+                            <p class="text-xl text-white leading-relaxed">Masalah Raksasa itu seperti <strong>PIZZA RAKSASA</strong>. Tidak mungkin kita makan sekaligus, kan?</p>
+                        </div>
+                    </div>
+                    <div class="slide hidden" id="slide3">
+                         <div class="bg-gradient-to-r from-green-400 to-blue-400 rounded-2xl p-8 text-center">
+                            <div class="text-8xl mb-4">🍕</div>
+                            <h3 class="game-font text-3xl text-white mb-4">Potong Jadi Kecil-Kecil!</h3>
+                            <p class="text-xl text-white leading-relaxed">Dengan dekomposisi, kita potong pizza itu menjadi irisan-irisan kecil yang mudah dimakan! Nyam!</p>
+                        </div>
+                    </div>
+                     <div class="slide hidden" id="slide4">
+                         <div class="bg-gradient-to-r from-purple-400 to-pink-400 rounded-2xl p-8 text-center">
+                            <div class="text-8xl mb-4">✨</div>
+                            <h3 class="game-font text-4xl text-white mb-4">Jadi, Dekomposisi Membuat Masalah Sulit Jadi GAMPANG!</h3>
+                            <p class="text-white font-bold mt-4">Sulit → Dekomposisi → Mudah!</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex justify-between items-center mt-8">
+                    <button id="prevSlide" onclick="previousSlide()" class="bg-gray-500 text-white px-6 py-3 rounded-full font-bold hover:bg-gray-600 transition-colors" disabled>⬅️ Sebelumnya</button>
+                    <div class="flex space-x-2">
+                        <div class="w-3 h-3 rounded-full bg-blue-500 slide-indicator" data-slide="1"></div>
+                        <div class="w-3 h-3 rounded-full bg-gray-300 slide-indicator" data-slide="2"></div>
+                        <div class="w-3 h-3 rounded-full bg-gray-300 slide-indicator" data-slide="3"></div>
+                        <div class="w-3 h-3 rounded-full bg-gray-300 slide-indicator" data-slide="4"></div>
+                    </div>
+                    <button id="nextSlide" onclick="nextSlide()" class="bg-blue-500 text-white px-6 py-3 rounded-full font-bold hover:bg-blue-600 transition-colors">Selanjutnya ➡️</button>
+                </div>
+            </div>
+
+            <div id="module3" class="module hidden bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl p-8 mb-8">
+                <h2 class="game-font text-4xl text-center text-gray-800 mb-4">🔧 Bengkel: Mesin Pemecah Masalah</h2>
+                <div class="text-center mb-8">
+                     <div class="inline-flex items-center space-x-2 bg-gradient-to-r from-yellow-400 to-orange-400 px-6 py-3 rounded-full">
+                        <span class="text-2xl" id="difficultyIcon">⭐</span>
+                        <span class="font-bold text-gray-800">Tingkat: <span id="difficultyText">Mudah</span></span>
+                        <span class="text-sm text-gray-700">(<span id="currentGameLevel">1</span>/3)</span>
+                    </div>
+                </div>
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div class="bg-gradient-to-br from-red-400 to-pink-500 rounded-2xl p-6 text-center">
+                        <h3 class="game-font text-2xl text-white mb-4">Pekerjaan Besar:</h3>
+                        <div class="bg-white/20 rounded-xl p-4 mb-4">
+                            <div class="text-6xl mb-2" id="problemIcon">🥪</div>
+                            <p class="text-xl font-bold text-white" id="problemText">Membuat Sandwich</p>
+                        </div>
+                    </div>
+                    <div class="bg-gradient-to-br from-blue-400 to-purple-500 rounded-2xl p-6">
+                        <h3 class="game-font text-2xl text-white mb-4 text-center">⚙️ Urutan Langkah Kerja</h3>
+                        <div class="space-y-3" id="dropZones"></div>
+                    </div>
+                </div>
+                <div class="mt-8">
+                    <h3 class="game-font text-2xl text-center text-gray-800 mb-4">Langkah-Langkah Acak:</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="draggableSteps"></div>
+                </div>
+                <div class="text-center mt-8">
+                    <button id="checkAnswer" onclick="checkGameAnswer()" class="bg-green-500 text-white px-8 py-4 rounded-full text-xl font-bold hover:scale-105 transition-transform" disabled>✅ Periksa Jawaban</button>
+                    <button id="nextLevel" onclick="nextGameLevel()" class="hidden bg-blue-500 text-white px-8 py-4 rounded-full text-xl font-bold hover:scale-105 transition-transform ml-4">➡️ Level Selanjutnya</button>
+                    <div id="wrongAnswerOptions" class="hidden text-center mt-6 space-x-4">
+                        <button onclick="tryAgain()" class="bg-blue-500 text-white px-6 py-3 rounded-full text-lg font-bold hover:scale-105 transition-transform">🔄 Coba Lagi</button>
+                        <button onclick="skipLevel()" class="bg-orange-500 text-white px-6 py-3 rounded-full text-lg font-bold hover:scale-105 transition-transform">⏭️ Lewati Level Ini</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="module4" class="module hidden bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl p-8 mb-8">
+                <h2 class="game-font text-4xl text-center text-gray-800 mb-8">🕵️ Ujian Mekanik: Dekomposisi di Dunia Otomotif!</h2>
+                <div class="bg-gradient-to-r from-yellow-400 to-orange-400 rounded-2xl p-6 mb-8">
+                    <div class="text-center">
+                        <div class="text-6xl mb-4">🛠️</div>
+                        <p class="text-xl text-gray-800 leading-relaxed">
+                            Detektif Kodi sedang magang di bengkel TKR!
+                            Bantu Kodi memahami bagaimana <strong>dekomposisi</strong> diterapkan untuk mendiagnosis dan memperbaiki masalah kendaraan!
+                        </p>
+                    </div>
+                </div>
+                <div id="quizContainer"></div>
+            </div>
+
+            <div id="module5" class="module hidden bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl p-8 mb-8">
+                 <div class="text-center">
+                    <div class="bounce-in">
+                        <div class="text-8xl mb-6">🎉</div>
+                        <h2 class="game-font text-5xl text-gray-800 mb-6">Misi Selesai!</h2>
+                        <div class="bg-gradient-to-r from-green-400 to-blue-500 rounded-2xl p-8 mb-8">
+                             <p class="text-xl text-white leading-relaxed">Selamat, Detektif! Kamu telah menguasai kekuatan DEKOMPOSISI!</p>
+                        </div>
+                         <div class="bg-yellow-100 border-4 border-yellow-400 rounded-2xl p-6 mb-8">
+                            <span class="bg-yellow-400 text-gray-800 px-4 py-2 rounded-full font-bold">⭐ Skor Akhir: <span id="finalScore">0</span> Poin</span>
+                        </div>
+                        <button onclick="restartGame()" class="bg-blue-500 text-white px-8 py-4 rounded-full text-xl font-bold hover:scale-105 transition-transform">🔄 Main Lagi</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- GAME STATE & CONFIGURATION ---
+        let currentModule = 1;
+        let currentSlide = 1;
+        let currentGameLevel = 1;
+        let currentQuizQuestion = 0; // Use 0-based index
+        let score = 0;
+        let draggedElement = null;
+        let gameAnswers = {};
+        let currentUser = null;
+        let userType = null;
+
+        // --- UPDATED GAME & QUIZ DATA for TKR ---
+        const gameData = {
+            1: { 
+                problem: "Membuat Sandwich", 
+                icon: "🥪", 
+                difficulty: "Mudah", 
+                steps: ["Ambil roti", "Oleskan selai", "Tambah isian", "Tutup dengan roti"], 
+                correctOrder: [1, 2, 3, 4] 
+            },
+            2: { 
+                problem: "Mengganti Oli Mesin", 
+                icon: "🚗", 
+                difficulty: "Sedang", 
+                steps: ["Keluarkan oli lama", "Panaskan mesin sebentar", "Ganti filter oli", "Isi oli baru"], 
+                correctOrder: [2, 1, 3, 4] 
+            },
+            3: { 
+                problem: "Mengganti Kampas Rem Cakram", 
+                icon: "⚙️", 
+                difficulty: "Susah", 
+                steps: ["Lepas roda kendaraan", "Lepas kaliper rem", "Keluarkan kampas rem lama", "Pasang kampas rem baru", "Pasang kembali kaliper & roda"], 
+                correctOrder: [1, 2, 3, 4, 5] 
+            }
+        };
+
+        const quizData = [
+            { 
+                question: "Saat akan memperbaiki sistem kelistrikan mobil, apa langkah PERTAMA yang harus dilakukan untuk keamanan?", 
+                options: ["Menyalakan lampu hazard", "Membuka kap mesin", "Melepas terminal negatif aki", "Menyiapkan multi-tester"], 
+                correct: 2, 
+                explanation: "Benar! Melepas terminal negatif aki adalah langkah pertama dekomposisi untuk memutus aliran listrik dan mencegah korsleting." 
+            },
+            { 
+                question: "Pelanggan mengeluh AC tidak dingin. Manakah urutan dekomposisi diagnosis yang paling TEPAT?", 
+                options: ["Isi freon -> Cek kebocoran -> Periksa kompresor", "Periksa kompresor -> Isi freon -> Cek kebocoran", "Cek tekanan freon -> Periksa kebocoran -> Cek kompresor", "Cek kebocoran -> Isi freon -> Cek tekanan freon"], 
+                correct: 2, 
+                explanation: "Tepat! Diagnosis dimulai dari yang paling umum (tekanan freon), lalu mencari penyebabnya (kebocoran), baru ke komponen utama (kompresor)." 
+            },
+            { 
+                question: "Apa manfaat utama menerapkan dekomposisi saat melakukan troubleshooting mesin yang kompleks?", 
+                options: ["Agar perbaikan lebih cepat selesai", "Mengisolasi masalah menjadi bagian-bagian kecil agar mudah dianalisis", "Agar bisa mengganti banyak komponen sekaligus", "Supaya terlihat profesional di depan pelanggan"], 
+                correct: 1, 
+                explanation: "Benar sekali! Dekomposisi membantu kita fokus pada satu sub-sistem (pengapian, bahan bakar, dll.) untuk menemukan sumber masalah." 
+            },
+            { 
+                question: "Seorang mekanik akan melakukan 'tune-up'. Ini adalah pekerjaan besar. Manakah contoh dekomposisi pekerjaan tune-up?", 
+                options: ["Mencuci mobil sampai bersih", "Membagi menjadi: cek busi, bersihkan filter udara, setel celah katup", "Mengganti semua ban kendaraan", "Hanya memeriksa kondisi oli mesin"], 
+                correct: 1, 
+                explanation: "Tepat! Tune-up adalah masalah besar yang dipecah menjadi beberapa pekerjaan kecil yang spesifik seperti memeriksa busi, filter, dan katup." 
+            },
+            { 
+                question: "Mengapa 'Membaca buku manual servis' sering jadi langkah awal penting dalam dekomposisi perbaikan mobil?", 
+                options: ["Karena buku manual tebal dan keren", "Supaya perbaikan jadi lebih lama", "Karena manual memberikan urutan kerja (SOP) dan spesifikasi pabrikan", "Agar tidak perlu bertanya pada senior"], 
+                correct: 2, 
+                explanation: "Penting! Buku manual memberikan 'peta' atau urutan langkah kerja yang sudah teruji, ini adalah bentuk dekomposisi dari pabrikan." 
+            }
+        ];
+
+        // --- CORE APP INITIALIZATION & SCREEN MANAGEMENT (No changes below this line) ---
+        document.addEventListener('DOMContentLoaded', initApp);
+
+        function initApp() {
+            showScreen('loginScreen');
+        }
+
+        function showScreen(screenId) {
+            ['loginScreen', 'adminLogin', 'studentLogin', 'adminDashboard', 'gameContainer'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(screenId).classList.remove('hidden');
+        }
+
+        // --- LOGIN & LOGOUT LOGIC ---
+        function showAdminLogin() { showScreen('adminLogin'); }
+        function showStudentLogin() { showScreen('studentLogin'); }
+        function backToLogin() { showScreen('loginScreen'); }
+
+        function adminLogin() {
+            const password = document.getElementById('adminPassword').value;
+            if (password === '0987') {
+                userType = 'admin';
+                showAdminDashboard();
+            } else {
+                alert('Password salah! Coba lagi.');
+                document.getElementById('adminPassword').value = '';
+            }
+        }
+
+        function studentLogin() {
+            const name = document.getElementById('studentName').value.trim();
+            const id = document.getElementById('studentId').value.trim();
+            const studentClass = document.getElementById('studentClass').value.trim();
+            
+            if (!name || !id || !studentClass) {
+                alert('Mohon isi semua data dengan lengkap!');
+                return;
+            }
+            
+            currentUser = { name, id, class: studentClass };
+            userType = 'student';
+            showScreen('gameContainer');
+            initGame();
+        }
+
+        function logout() {
+            if (confirm('Apakah Anda yakin ingin keluar?')) {
+                restartGame(false);
+                currentUser = null;
+                userType = null;
+                showScreen('loginScreen');
+                
+                ['adminPassword', 'studentName', 'studentId', 'studentClass'].forEach(id => {
+                    document.getElementById(id).value = '';
+                });
+            }
+        }
+
+        // --- ADMIN DASHBOARD FUNCTIONS ---
+        function showAdminDashboard() {
+            showScreen('adminDashboard');
+            updateDashboardStats();
+            displayResults();
+        }
+
+        function getStudentResults() {
+            return JSON.parse(localStorage.getItem('studentResults')) || [];
+        }
+
+        function updateDashboardStats() {
+            const results = getStudentResults();
+            const uniqueStudents = new Set(results.map(r => r.studentId));
+            document.getElementById('totalStudents').textContent = uniqueStudents.size;
+            document.getElementById('completedGames').textContent = results.filter(r => r.gameCompleted).length;
+            document.getElementById('completedQuizzes').textContent = results.filter(r => r.quizCompleted).length;
+        }
+
+        function displayResults() {
+            const tableBody = document.getElementById('resultsTable');
+            tableBody.innerHTML = '';
+            getStudentResults().forEach(result => {
+                const row = tableBody.insertRow();
+                row.className = 'border-b hover:bg-gray-50';
+                row.innerHTML = `
+                    <td class="px-4 py-3">${result.name}</td>
+                    <td class="px-4 py-3">${result.studentId}</td>
+                    <td class="px-4 py-3">${result.class}</td>
+                    <td class="px-4 py-3">${result.gameCompleted ? '✅ Selesai' : '⏳ Belum'}</td>
+                    <td class="px-4 py-3">${result.quizCompleted ? '✅ Selesai' : '⏳ Belum'}</td>
+                    <td class="px-4 py-3">${result.totalScore}</td>
+                    <td class="px-4 py-3">${new Date(result.completionTime).toLocaleString('id-ID')}</td>
+                `;
+            });
+        }
+
+        function clearAllData() {
+            if (confirm('⚠️ PERINGATAN!\n\nApakah Anda yakin ingin menghapus SEMUA data hasil pembelajaran siswa?\nTindakan ini tidak dapat dibatalkan!')) {
+                if (confirm('Konfirmasi sekali lagi: Hapus semua data siswa?')) {
+                    localStorage.removeItem('studentResults');
+                    showAdminDashboard();
+                    createPopupMessage('✅', 'Data Berhasil Dihapus!', 'Semua data hasil pembelajaran telah dihapus.', 'bg-green-500');
+                }
+            }
+        }
+
+        function exportResults() {
+            const results = getStudentResults();
+            if (results.length === 0) {
+                alert('Belum ada data untuk diekspor!');
+                return;
+            }
+            
+            createPopupMessage('📊', 'Mengirim Data...', 'Sedang mengirim hasil ke Google Sheets. Mohon tunggu...', 'bg-blue-500', false);
+
+            const sheetData = results.map(r => [
+                r.name, r.studentId, r.class, 
+                r.gameCompleted ? 'Selesai' : 'Belum',
+                r.quizCompleted ? 'Selesai' : 'Belum',
+                r.totalScore, new Date(r.completionTime).toLocaleString('id-ID'),
+                new Date().toLocaleString('id-ID')
+            ]);
+
+            const dataWithHeaders = [
+                ['Nama', 'Absen', 'Kelas', 'Status Game', 'Status Quiz', 'Skor Total', 'Waktu Selesai', 'Waktu Export'],
+                ...sheetData
+            ];
+            
+            const scriptUrl = 'https://script.google.com/macros/s/AKfycbxGX8vHZmQzJ5K9L8vP2wE3rT4sU6yI7oP1qA2sD3fG4hJ5kL6mN7oP8qR9sT0uV1wX2yZ3/exec';
+            
+            fetch(scriptUrl, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ data: dataWithHeaders })
+            })
+            .finally(() => {
+                closePopupMessage();
+                const successPopup = createPopupMessage('✅', 'Data Terkirim!', 'Permintaan pengiriman data telah dikirim. Silakan periksa Google Sheets untuk memverifikasi.', 'bg-green-500', false);
+                const button = document.createElement('button');
+                button.onclick = () => window.open('https://docs.google.com/spreadsheets/d/1HxTZ_49dO2g2ClAcl8qdAxp2WHGnsedrhwt5j92vMH8/edit', '_blank');
+                button.className = 'mt-4 bg-white text-green-500 px-4 py-2 rounded-lg font-bold';
+                button.textContent = 'Buka Google Sheets';
+                successPopup.querySelector('div').appendChild(button);
+                
+                const downloadBtn = document.createElement('button');
+                downloadBtn.onclick = downloadCSV;
+                downloadBtn.className = 'mt-2 bg-yellow-500 text-white px-4 py-2 rounded-lg font-bold';
+                downloadBtn.textContent = 'Download CSV (Cadangan)';
+                successPopup.querySelector('div').appendChild(downloadBtn);
+            });
+        }
+        
+        function downloadCSV() {
+            const results = getStudentResults();
+            let csvContent = "data:text/csv;charset=utf-8,Nama,Absen,Kelas,Status Game,Status Quiz,Skor Total,Waktu Selesai\n";
+            results.forEach(r => {
+                const row = [r.name, r.studentId, r.class, r.gameCompleted ? 'Selesai' : 'Belum', r.quizCompleted ? 'Selesai' : 'Belum', r.totalScore, new Date(r.completionTime).toLocaleString('id-ID')].join(",");
+                csvContent += row + "\n";
+            });
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "hasil_belajar.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function saveStudentProgress(gameCompleted = false, quizCompleted = false) {
+            if (!currentUser) return;
+            
+            const results = getStudentResults();
+            const existingIndex = results.findIndex(r => r.studentId === currentUser.id && r.name === currentUser.name);
+            
+            const resultData = {
+                name: currentUser.name,
+                studentId: currentUser.id,
+                class: currentUser.class,
+                gameCompleted,
+                quizCompleted,
+                totalScore: score,
+                completionTime: new Date().toISOString()
+            };
+
+            if (existingIndex > -1) {
+                results[existingIndex] = { ...results[existingIndex], ...resultData };
+            } else {
+                results.push(resultData);
+            }
+            
+            localStorage.setItem('studentResults', JSON.stringify(results));
+        }
+
+        // --- GAME FLOW & MODULE MANAGEMENT ---
+        function initGame() {
+            document.getElementById('studentInfo').textContent = `${currentUser.name} (${currentUser.id}) - ${currentUser.class}`;
+            restartGame(true);
+        }
+
+        function restartGame(showFirstModule = true) {
+            currentModule = 1;
+            currentSlide = 1;
+            currentGameLevel = 1;
+            currentQuizQuestion = 0;
+            score = 0;
+            gameAnswers = {};
+            
+            updateScore(0);
+            document.getElementById('level').textContent = '1';
+            
+            if (showFirstModule) {
+                showModule(1);
+            }
+        }
+
+        function showModule(moduleNum) {
+            document.querySelectorAll('.module').forEach(module => module.classList.add('hidden'));
+            document.getElementById(`module${moduleNum}`).classList.remove('hidden');
+            currentModule = moduleNum;
+            window.scrollTo(0, 0);
+        }
+
+        function nextModule() {
+            if (currentModule < 5) {
+                showModule(currentModule + 1);
+                if (currentModule === 3) setupGameLevel(1);
+                if (currentModule === 4) setupQuiz();
+                if (currentModule === 5) document.getElementById('finalScore').textContent = score;
+            }
+        }
+
+        // --- SLIDE NAVIGATION (MODULE 2) ---
+        function updateSlideUI() {
+            document.querySelectorAll('.slide').forEach((slide, index) => {
+                slide.classList.toggle('hidden', index + 1 !== currentSlide);
+            });
+            document.querySelectorAll('.slide-indicator').forEach((indicator, index) => {
+                indicator.classList.toggle('bg-blue-500', index + 1 === currentSlide);
+                indicator.classList.toggle('bg-gray-300', index + 1 !== currentSlide);
+            });
+            const prevBtn = document.getElementById('prevSlide');
+            const nextBtn = document.getElementById('nextSlide');
+            prevBtn.disabled = currentSlide === 1;
+            prevBtn.classList.toggle('opacity-50', currentSlide === 1);
+            nextBtn.textContent = currentSlide === 4 ? 'Lanjut ke Latihan ➡️' : 'Selanjutnya ➡️';
+        }
+
+        function nextSlide() {
+            if (currentSlide < 4) {
+                currentSlide++;
+                updateSlideUI();
+            } else {
+                nextModule();
+            }
+        }
+
+        function previousSlide() {
+            if (currentSlide > 1) {
+                currentSlide--;
+                updateSlideUI();
+            }
+        }
+
+        // --- DRAG & DROP GAME LOGIC (MODULE 3) ---
+        function setupGameLevel(level) {
+            const data = gameData[level];
+            document.getElementById('problemIcon').textContent = data.icon;
+            document.getElementById('problemText').textContent = data.problem;
+            document.getElementById('currentGameLevel').textContent = level;
+            document.getElementById('difficultyText').textContent = data.difficulty;
+            document.getElementById('difficultyIcon').textContent = '⭐'.repeat(level);
+
+            const dropZonesContainer = document.getElementById('dropZones');
+            const stepsContainer = document.getElementById('draggableSteps');
+            dropZonesContainer.innerHTML = '';
+            stepsContainer.innerHTML = '';
+            
+            const shuffledSteps = [...data.steps].sort(() => Math.random() - 0.5);
+
+            shuffledSteps.forEach(stepText => {
+                const originalIndex = data.steps.indexOf(stepText);
+                const stepElement = document.createElement('div');
+                stepElement.className = 'draggable bg-gradient-to-r from-green-400 to-blue-400 text-white p-4 rounded-xl text-center font-bold';
+                stepElement.draggable = true;
+                stepElement.textContent = stepText;
+                stepElement.dataset.originalIndex = originalIndex;
+                stepElement.addEventListener('dragstart', handleDragStart);
+                stepElement.addEventListener('dragend', handleDragEnd);
+                stepsContainer.appendChild(stepElement);
+            });
+
+            for (let i = 1; i <= data.steps.length; i++) {
+                const dropZone = document.createElement('div');
+                dropZone.className = 'drop-zone bg-white/20 border-2 border-dashed border-white/50 rounded-lg p-4 min-h-[72px] flex items-center justify-center';
+                dropZone.dataset.step = i;
+                dropZone.innerHTML = `<span class="text-white opacity-50">Langkah ${i}</span>`;
+                dropZone.addEventListener('dragover', handleDragOver);
+                dropZone.addEventListener('dragleave', handleDragLeave);
+                dropZone.addEventListener('drop', handleDrop);
+                dropZonesContainer.appendChild(dropZone);
+            }
+
+            gameAnswers = {};
+            document.getElementById('checkAnswer').disabled = true;
+            document.getElementById('nextLevel').classList.add('hidden');
+            document.getElementById('checkAnswer').classList.remove('hidden');
+            document.getElementById('wrongAnswerOptions').classList.add('hidden');
+        }
+
+        function handleDragStart(e) {
+            draggedElement = e.target;
+            e.target.style.opacity = '0.5';
+        }
+        function handleDragEnd(e) {
+            e.target.style.opacity = '1';
+        }
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.currentTarget.classList.add('drag-over');
+        }
+        function handleDragLeave(e) {
+            e.currentTarget.classList.remove('drag-over');
+        }
+        function handleDrop(e) {
+            e.preventDefault();
+            const dropZone = e.currentTarget;
+            dropZone.classList.remove('drag-over');
+
+            if (draggedElement && !dropZone.querySelector('.draggable')) {
+                const step = dropZone.dataset.step;
+                gameAnswers[step] = parseInt(draggedElement.dataset.originalIndex);
+
+                const clonedElement = draggedElement.cloneNode(true);
+                clonedElement.className = 'draggable bg-gradient-to-r from-green-400 to-blue-400 text-white p-4 rounded-xl text-center font-bold cursor-pointer';
+                clonedElement.draggable = false;
+                clonedElement.onclick = () => removeFromDropZone(dropZone, draggedElement);
+                
+                dropZone.innerHTML = '';
+                dropZone.appendChild(clonedElement);
+                draggedElement.style.display = 'none';
+
+                if (Object.keys(gameAnswers).length === gameData[currentGameLevel].steps.length) {
+                    document.getElementById('checkAnswer').disabled = false;
+                }
+            }
+        }
+
+        function removeFromDropZone(dropZone, originalElement) {
+            const step = dropZone.dataset.step;
+            delete gameAnswers[step];
+            dropZone.innerHTML = `<span class="text-white opacity-50">Langkah ${step}</span>`;
+            originalElement.style.display = 'block';
+            document.getElementById('checkAnswer').disabled = true;
+        }
+
+        function checkGameAnswer() {
+            const data = gameData[currentGameLevel];
+            const isCorrect = data.correctOrder.every((correctIdx, i) => gameAnswers[i + 1] === correctIdx - 1);
+            
+            if (isCorrect) {
+                const points = 50 + (currentGameLevel - 1) * 25;
+                updateScore(score + points);
+                createPopupMessage('🎉', 'Hebat!', `Jawaban benar! +${points} Poin`, 'bg-green-500');
+                
+                document.getElementById('checkAnswer').classList.add('hidden');
+                document.getElementById('wrongAnswerOptions').classList.add('hidden');
+
+                if (currentGameLevel < 3) {
+                    document.getElementById('nextLevel').classList.remove('hidden');
+                } else {
+                    saveStudentProgress(true, false);
+                    setTimeout(() => nextModule(), 2000);
+                }
+            } else {
+                createPopupMessage('😅', 'Coba Lagi!', 'Urutan langkahnya belum tepat.', 'bg-red-500');
+                document.getElementById('checkAnswer').classList.add('hidden');
+                document.getElementById('wrongAnswerOptions').classList.remove('hidden');
+            }
+        }
+        
+        function tryAgain() {
+            setupGameLevel(currentGameLevel);
+        }
+
+        function skipLevel() {
+            if (confirm('Yakin ingin melewati semua level game dan langsung ke ujian? Kamu tidak akan mendapat poin untuk game ini.')) {
+                saveStudentProgress(false, false);
+                createPopupMessage('⏭️', 'Langsung ke Ujian!', 'Oke, kita lanjut ke ujian saja!', 'bg-orange-500');
+                setTimeout(() => nextModule(), 2000);
+            }
+        }
+        
+        function nextGameLevel() {
+            if (currentGameLevel < 3) {
+                currentGameLevel++;
+                document.getElementById('level').textContent = currentGameLevel;
+                setupGameLevel(currentGameLevel);
+            }
+        }
+
+        // --- QUIZ LOGIC (MODULE 4) ---
+        function setupQuiz() {
+            currentQuizQuestion = 0;
+            showQuizQuestion(currentQuizQuestion);
+        }
+
+        function showQuizQuestion(index) {
+            const question = quizData[index];
+            const container = document.getElementById('quizContainer');
+            container.innerHTML = `
+                <div class="bg-gradient-to-r from-blue-400 to-purple-500 rounded-2xl p-6 mb-6">
+                    <h3 class="game-font text-2xl text-white mb-4">Pertanyaan ${index + 1}/${quizData.length}:</h3>
+                    <p class="text-xl text-white leading-relaxed">${question.question}</p>
+                </div>
+                <div class="space-y-4 mb-8" id="quizOptions">
+                    ${question.options.map((opt, i) => `
+                        <button onclick="selectQuizAnswer(${i})" class="quiz-option w-full bg-white border-2 border-gray-300 rounded-xl p-4 text-left hover:border-blue-500 transition-all">
+                            <span class="font-bold text-blue-600">${String.fromCharCode(65 + i)}.</span> ${opt}
+                        </button>
+                    `).join('')}
+                </div>
+                <div id="quizFeedback" class="hidden"></div>
+            `;
+        }
+        
+        function selectQuizAnswer(selectedIndex) {
+            const question = quizData[currentQuizQuestion];
+            const isCorrect = selectedIndex === question.correct;
+            
+            document.querySelectorAll('.quiz-option').forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === question.correct) btn.classList.add('bg-green-100', 'border-green-500');
+                else if (i === selectedIndex) btn.classList.add('bg-red-100', 'border-red-500');
+            });
+            
+            if (isCorrect) updateScore(score + 50);
+            
+            const feedbackDiv = document.getElementById('quizFeedback');
+            feedbackDiv.classList.remove('hidden');
+            feedbackDiv.className = `p-4 rounded-xl text-center ${isCorrect ? 'bg-green-100' : 'bg-red-100'}`;
+            feedbackDiv.innerHTML = `
+                <div class="text-4xl mb-2">${isCorrect ? '✅' : '❌'}</div>
+                <p class="font-bold text-lg">${question.explanation}</p>
+                <button onclick="nextQuizQuestion()" class="mt-4 bg-blue-500 text-white px-6 py-3 rounded-full font-bold">
+                    ${currentQuizQuestion < quizData.length - 1 ? 'Pertanyaan Selanjutnya ➡️' : 'Selesaikan Quiz 🎉'}
+                </button>
+            `;
+        }
+
+        function nextQuizQuestion() {
+            currentQuizQuestion++;
+            if (currentQuizQuestion < quizData.length) {
+                showQuizQuestion(currentQuizQuestion);
+            } else {
+                saveStudentProgress(true, true);
+                nextModule();
+            }
+        }
+        
+        // --- UTILITY FUNCTIONS ---
+        function updateScore(newScore) {
+            score = newScore;
+            document.getElementById('score').textContent = score;
+        }
+
+        function createPopupMessage(icon, title, text, bgColor, autoClose = true) {
+            closePopupMessage();
+            const message = document.createElement('div');
+            message.id = 'popup-message';
+            message.className = `fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-white p-6 rounded-2xl text-center z-50 bounce-in ${bgColor}`;
+            message.innerHTML = `
+                <div class="text-6xl mb-4">${icon}</div>
+                <div>
+                    <h3 class="text-2xl font-bold mb-2">${title}</h3>
+                    <p>${text}</p>
+                </div>
+            `;
+            document.body.appendChild(message);
+
+            if (autoClose) {
+                setTimeout(closePopupMessage, 2500);
+            }
+            return message;
+        }
+
+        function closePopupMessage() {
+            const popup = document.getElementById('popup-message');
+            if (popup) popup.remove();
+        }
+    </script>
+</body>
+</html>
